@@ -16,7 +16,6 @@ mongoose
   })
   .catch((err) => console.error('MongoDB connection error:', err));
 
-// ── Schema & model ───────────────────────────────────────────────
 const runSchema = new mongoose.Schema({
   date:    { type: String, required: true },
   miles:   { type: Number, required: true },
@@ -26,26 +25,9 @@ const runSchema = new mongoose.Schema({
 
 const Run = mongoose.model('Run', runSchema);
 
-// Shared helper — avoids duplicating body extraction in POST and PUT
 function buildPayload({ date, miles, runType, notes }) {
   return { date, miles: Number(miles), runType, notes: notes || '' };
 }
-
-// Insert example runs on first startup so the UI is not empty
-async function seedIfEmpty() {
-  const count = await Run.countDocuments();
-  if (count > 0) return;
-  await Run.insertMany([
-    { date: '2026-05-16', miles: 5.2,  runType: 'easy',   notes: 'Great morning run!' },
-    { date: '2026-05-15', miles: 8.0,  runType: 'hard',   notes: 'Track workout, pushed hard' },
-    { date: '2026-05-14', miles: 12.5, runType: 'medium', notes: 'Steady long run' },
-    { date: '2026-05-13', miles: 3.1,  runType: 'easy',   notes: 'Easy recovery jog' },
-    { date: '2026-05-12', miles: 6.2,  runType: 'medium', notes: '' },
-  ]);
-  console.log('Seeded starter runs');
-}
-
-// ── CRUD Routes ──────────────────────────────────────────────────
 
 // Read – GET all runs
 app.get('/api/runs', async (_req, res) => {
